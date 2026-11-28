@@ -1,0 +1,2141 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Crystal Hunter — Crystal Edition 0.6</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0b1020;
+      color: #e5efff;
+      font: 16px system-ui;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+    }
+    main {
+      width: min(1100px, 100vw);
+      padding: 12px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 22px;
+      margin: 0;
+      letter-spacing: 2px;
+    }
+    small {
+      color: #9aaac5;
+    }
+    button,
+    select {
+      background: #26354c;
+      color: white;
+      border: 1px solid #536782;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font: inherit;
+      cursor: pointer;
+    }
+    canvas {
+      width: 100%;
+      display: block;
+      border: 1px solid #344560;
+      border-radius: 12px;
+      background: #151c31;
+    }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    #goal {
+      font-weight: 700;
+      color: #ffe5ab;
+    }
+    #inventory {
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    #msg {
+      min-height: 24px;
+      color: #a5f4d9;
+    }
+    dialog {
+      color: #e5efff;
+      background: #151e30;
+      border: 1px solid #536782;
+      border-radius: 12px;
+      padding: 24px;
+      max-width: min(720px, 94vw);
+    }
+    dialog::backdrop {
+      background: #080c18bb;
+    }
+    dialog h2 {
+      margin-top: 0;
+    }
+    dialog table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 16px 0;
+    }
+    dialog th,
+    dialog td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid #344560;
+    }
+    dialog p {
+      line-height: 1.5;
+    }
+
+    body {
+      background: radial-gradient(
+        ellipse at 50% 5%,
+        #213344 0%,
+        #0a111d 55%,
+        #060a11 100%
+      );
+      color: #e9f2f2;
+    }
+    main {
+      width: min(1220px, 100vw);
+      padding: 16px 20px;
+    }
+    header {
+      padding: 12px 16px;
+      background: linear-gradient(145deg, #1c2a36, #101823);
+      border: 1px solid #3a4c56;
+      border-radius: 14px 14px 7px 7px;
+      box-shadow: 0 7px 24px #0005;
+      gap: 10px;
+    }
+    h1 {
+      font-family: Georgia, serif;
+      font-size: 25px;
+      letter-spacing: 2.5px;
+      color: #f9e8ba;
+      text-shadow: 0 2px 8px #000;
+    }
+    small {
+      font-size: 12px;
+      color: #adbec7;
+    }
+    #goal {
+      font-size: 16px;
+      background: #101923;
+      padding: 10px 13px;
+      border: 1px solid #6c6045;
+      border-radius: 6px;
+      color: #ffe8a9;
+      max-width: 100%;
+    }
+    #inventory {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      white-space: normal;
+      font-size: 13px;
+    }
+    .gemCount {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid #3b4a54;
+      padding: 6px 8px;
+      background: #111b26;
+      border-radius: 6px;
+      color: #e8eef1;
+    }
+    .gemCount b {
+      color: var(--gem);
+      font-size: 18px;
+      text-shadow: 0 0 9px var(--gem);
+    }
+    .gemCount strong {
+      font-size: 17px;
+      color: var(--gem);
+    }
+    canvas {
+      border: 1px solid #64737a;
+      border-radius: 9px;
+      box-shadow: 0 16px 45px #0009;
+      width: 100%;
+      max-height: 73vh;
+      object-fit: contain;
+      background: #0b1017;
+    }
+    button,
+    select {
+      font-size: 13px;
+      background: linear-gradient(#2a3c4a, #182530);
+      border: 1px solid #556675;
+      border-radius: 7px;
+      color: #e4eeef;
+    }
+    button:hover {
+      background: #36505b;
+      border-color: #a8c7c4;
+    }
+    footer {
+      font-size: 13px;
+      color: #aebfc6;
+      align-items: center;
+      padding: 5px 2px;
+    }
+    #msg {
+      font-size: 13px;
+      margin-top: 7px;
+      color: #a1d9c4;
+    }
+    dialog {
+      box-shadow: 0 20px 100px #000b;
+    }
+    #reset {
+      color: #e9cba2;
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <h1>CRYSTAL HUNTER</h1>
+        <small id="stage"></small>
+      </div>
+      <div id="inventory"></div>
+      <div id="goal"></div>
+      <button id="reset">↻ Reset section</button>
+    </header>
+    <canvas
+      id="game"
+      width="1000"
+      height="480"
+      aria-label="Crystal Hunter platform game"
+    ></canvas>
+    <footer>
+      <span>Move: A / D or ← / → · Jump: Space / W / ↑</span
+      ><span
+        ><label
+          >Platforming
+          <select id="difficulty">
+            <option>Easy</option>
+            <option selected>Normal</option>
+            <option>Hard</option>
+          </select></label
+        >
+        <button id="objectives">Learning Objectives</button>
+        <button id="new">New expedition</button></span
+      >
+    </footer>
+    <div id="msg" role="status"></div>
+  </main>
+  <dialog id="learning">
+    <h2>Learning Objectives</h2>
+    <p>
+      <strong>Missouri Learning Standard 6.RP.A.1</strong><br />Understand a
+      ratio as a comparison of two quantities and represent these comparisons.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Example</th>
+          <th>Mathematical skill</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Red to Blue = 3:2</td>
+          <td>Part-to-Part Ratio</td>
+        </tr>
+        <tr>
+          <td>Red to All Crystals = 2:5</td>
+          <td>Part-to-Whole Ratio</td>
+        </tr>
+        <tr>
+          <td>All Crystals to Red = 5:2</td>
+          <td>Whole-to-Part Ratio and order of quantities</td>
+        </tr>
+        <tr>
+          <td>Blue to Red = 2:3</td>
+          <td>Order of quantities</td>
+        </tr>
+        <tr>
+          <td>Collect 6 red and 4 blue for 3:2</td>
+          <td>Equivalent Ratios</td>
+        </tr>
+        <tr>
+          <td>Start with 3 blue crystals and achieve Red to Blue = 3:2</td>
+          <td>Equivalent Ratios and finding missing quantities</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      <small
+        >Equivalent ratios and finding missing quantities also connect to
+        6.RP.A.3.</small
+      >
+    </p>
+    <button type="button" id="closeLearning">Close</button>
+  </dialog>
+  <script>
+    "use strict";
+
+    const c = document.querySelector("canvas"),
+      ctx = c.getContext("2d"),
+      $ = (id) => document.getElementById(id),
+      W = 1000,
+      H = 480;
+    const GEM_COLORS = [
+      "#ff4968",
+      "#469cff",
+      "#36e49a",
+      "#a67aff",
+      "#ffb52f",
+      "#ff83d5",
+      "#3de4ec",
+      "#ff8442",
+    ];
+    const GEM_NAMES = [
+      "Red",
+      "Blue",
+      "Green",
+      "Purple",
+      "Yellow",
+      "Pink",
+      "Cyan",
+      "Orange",
+    ];
+    const INVENTORY_ICONS = ["◆", "⬟", "▲", "✦", "⬢", "✧", "⬣", "◈"];
+    let ACTIVE_COLORS = [],
+      ACTIVE_NAMES = [],
+      palette = [],
+      paletteOrder = [];
+    function selectPalette() {
+      palette = Array.from(
+        { length: stage === 2 || stage === 4 ? 4 : 3 },
+        (_, i) => paletteOrder[(stage * 2 + i) % 8],
+      );
+      ACTIVE_COLORS = palette.map((i) => GEM_COLORS[i]);
+      ACTIVE_NAMES = palette.map((i) => GEM_NAMES[i]);
+    }
+    let rebuild = 0,
+      backdrop,
+      decor = [],
+      keys = {},
+      jumpQueued = false,
+      stage = 0,
+      world,
+      player,
+      inv,
+      cam = 0,
+      checkpoint = 0,
+      death = 0,
+      grace = 0,
+      message = 0,
+      won = false,
+      clock = 0,
+      theme,
+      lastTheme = -1,
+      particles = [],
+      respawnFx = [];
+    const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const shuffle = (a) => {
+      for (let i = a.length - 1; i > 0; i--) {
+        let j = rand(0, i);
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const portalSpots = [
+      { x: 205, y: 370 },
+      { x: 500, y: 270 },
+      { x: 795, y: 370 },
+    ];
+    const types = [
+      "Crystal Bridge",
+      "Crystal Elevator",
+      "Crystal Cannon",
+      "Collection Portal",
+      "Identification Portals",
+    ];
+    const themes = [
+      {
+        name: "Moonlit Cave",
+        sky1: "#101527",
+        sky2: "#2d3255",
+        rock1: "#1c2440",
+        rock2: "#273558",
+        rock3: "#33456b",
+        accent: "#7ff0da",
+        portal: "#8d71ff",
+        mist: "rgba(165,212,255,.12)",
+        particle: "#9ed8ff",
+        hazard: "#dce5fb",
+        glow: "#8ef7ce",
+        bgMode: "moon",
+      },
+      {
+        name: "Frost Hollow",
+        sky1: "#102335",
+        sky2: "#35506d",
+        rock1: "#183247",
+        rock2: "#27506c",
+        rock3: "#5981a2",
+        accent: "#d6f6ff",
+        portal: "#8ddcff",
+        mist: "rgba(207,241,255,.18)",
+        particle: "#d4f6ff",
+        hazard: "#eef9ff",
+        glow: "#a4f6ff",
+        bgMode: "snow",
+      },
+      {
+        name: "Ember Rift",
+        sky1: "#241521",
+        sky2: "#60324c",
+        rock1: "#331d2a",
+        rock2: "#5a2c3e",
+        rock3: "#854561",
+        accent: "#ffd591",
+        portal: "#ff93d3",
+        mist: "rgba(255,164,107,.10)",
+        particle: "#ffc6a1",
+        hazard: "#ffe9d7",
+        glow: "#ffb885",
+        bgMode: "embers",
+      },
+      {
+        name: "Glowroot Grotto",
+        sky1: "#0f1d1c",
+        sky2: "#23433f",
+        rock1: "#19332f",
+        rock2: "#29514c",
+        rock3: "#4f7a71",
+        accent: "#9bf8ca",
+        portal: "#81ffba",
+        mist: "rgba(130,255,183,.10)",
+        particle: "#b8ffe0",
+        hazard: "#eafff4",
+        glow: "#82ffcb",
+        bgMode: "spores",
+      },
+    ];
+    function clearInput() {
+      keys = {};
+      jumpQueued = false;
+    }
+    function chooseTheme() {
+      let previous = lastTheme;
+      try {
+        if (previous < 0)
+          previous = Number(localStorage.getItem("ch-theme") ?? -1);
+      } catch {}
+      let options = themes.map((_, i) => i).filter((i) => i !== previous);
+      lastTheme = options[rand(0, options.length - 1)];
+      theme = themes[lastTheme];
+      try {
+        localStorage.setItem("ch-theme", lastTheme);
+      } catch {}
+      paletteOrder = shuffle([0, 1, 2, 3, 4, 5, 6, 7]);
+      buildBackdrop();
+    }
+    function tell(s) {
+      $("msg").textContent = s;
+      message = 3;
+    }
+    function identification(previous) {
+      let exhibit, question, correct, opts, signature;
+      do {
+        exhibit = [rand(2, 5), rand(2, 5), rand(1, 4), rand(1, 3)];
+        let total = exhibit.reduce((a, b) => a + b, 0),
+          i = rand(0, 3),
+          j = (i + rand(1, 3)) % 4,
+          mode = rand(0, 2),
+          a = mode === 2 ? total : exhibit[i],
+          b = mode === 0 ? exhibit[j] : mode === 1 ? total : exhibit[i];
+        question =
+          mode === 0
+            ? ACTIVE_NAMES[i] + " to " + ACTIVE_NAMES[j]
+            : mode === 1
+              ? ACTIVE_NAMES[i] + " to All Crystals"
+              : "All Crystals to " + ACTIVE_NAMES[i];
+        correct = a + ":" + b;
+        signature = exhibit.join(",") + "|" + question + "|" + correct;
+        let candidates = [
+          b + ":" + a,
+          exhibit[i] + ":" + exhibit[j],
+          exhibit[j] + ":" + total,
+          exhibit[i] + ":" + total,
+          a + 1 + ":" + b,
+          a + ":" + (b + 1),
+        ];
+        let wrong = [];
+        for (let v of shuffle(candidates)) {
+          let [x, y] = v.split(":").map(Number);
+          if (
+            x * b !== y * a &&
+            !wrong.some((w) => {
+              let [u, z] = w.split(":").map(Number);
+              return x * z === y * u;
+            })
+          )
+            wrong.push(v);
+        }
+        opts = shuffle([correct, ...wrong.slice(0, 2)]);
+      } while (
+        previous &&
+        (signature === previous.signature || correct === previous.correct)
+      );
+      return { exhibit, correct, opts, signature, req: question };
+    }
+    function gem(x, y, col, size = 12, alpha = 1, pulse = 0) {
+      drawCrystal(ctx, x, y, size, palette[col] ?? col, alpha, pulse);
+    }
+    function makeParticle(type, x, y, col = 0) {
+      particles.push({
+        type,
+        x,
+        y,
+        vx: (Math.random() - 0.5) * (type === "dust" ? 60 : 220),
+        vy:
+          type === "dust" ? -Math.random() * 70 : (Math.random() - 0.85) * 220,
+        life: type === "dust" ? 1.2 : 0.8,
+        col,
+        size: type === "dust" ? 2 + Math.random() * 4 : 4 + Math.random() * 6,
+        rot: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 8,
+      });
+    }
+    function emitBurst(x, y, count = 24) {
+      for (let i = 0; i < count; i++) makeParticle("shard", x, y, i % 3);
+    }
+    function emitDust(x, y, count = 10) {
+      for (let i = 0; i < count; i++) makeParticle("dust", x, y, 2);
+    }
+    function generate() {
+      let a = rand(2, 4),
+        b = rand(2, 4);
+      while (a === b) b = rand(2, 4);
+      if (a === 4 && b === 2) a = 3;
+      if (a === 2 && b === 4) b = 3;
+      let first =
+        stage === 0
+          ? [0, 0, 0]
+          : stage === 1
+            ? [0, b + 1, 0]
+            : stage === 2
+              ? [1, 0, 0, 1]
+              : stage === 3
+                ? [0, 0, 0]
+                : [0, 0, 0];
+      let target =
+        stage === 1
+          ? [2 * a, 2 * b, 0]
+          : stage === 2
+            ? [a, b - 2, 1, 1]
+            : [a, b, 0];
+      let need = target.map((v, i) => v - first[i]);
+      let pool = [];
+      need.forEach((n, i) => {
+        for (let j = 0; j < n; j++) pool.push(i);
+      });
+      if (stage !== 4) {
+        pool.push(0, 1);
+        if (stage === 2) pool.push(2, 3);
+      }
+      shuffle(pool);
+      let plats = [],
+        gems = [],
+        hazards = [],
+        check = [75],
+        x = 230;
+      pool.forEach((col, i) => {
+        if (i > 0 && i % 3 === 0) {
+          hazards.push({ x: x + 30, y: 420, w: 54 });
+          x += 300;
+          check.push(x - 60);
+        }
+        let elevated = rand(0, 1) === 1;
+        let y = elevated ? 310 : 390;
+        if (elevated) plats.push({ x: x - 42, y: 336, w: 84 });
+        gems.push({ x, y, col, taken: false, float: Math.random() * 6.28 });
+        x += 210;
+      });
+      let end = x + 120;
+      plats.unshift({ x: 0, y: 420, w: end });
+      let req =
+        stage === 2
+          ? `${ACTIVE_NAMES[0]} to All Crystals = ${a}:${a + b}`
+          : stage === 3
+            ? `For every ${b} ${ACTIVE_NAMES[1].toLowerCase()} crystals, there are ${a} ${ACTIVE_NAMES[0].toLowerCase()} crystals.`
+            : `${ACTIVE_NAMES[0]} to ${ACTIVE_NAMES[1]} = ${a}:${b}`;
+      if (stage === 4) {
+        return {
+          a,
+          b,
+          first,
+          plats: [
+            { x: 0, y: 420, w: 1000 },
+            { x: 430, y: 320, w: 140 },
+            { x: 345, y: 370, w: 75 },
+            { x: 580, y: 370, w: 75 },
+            { x: 140, y: 420, w: 130 },
+            { x: 730, y: 420, w: 130 },
+          ],
+          gems: [],
+          hazards: [],
+          check: [500],
+          end: 1000,
+          length: 1000,
+          active: false,
+          activatedAt: 0,
+          ...identification(),
+        };
+      }
+      return {
+        a,
+        b,
+        first,
+        plats,
+        gems,
+        hazards,
+        req,
+        active: false,
+        activatedAt: 0,
+        check,
+        end,
+        length: end + 350,
+      };
+    }
+    function hud() {
+      $("inventory").innerHTML = inv
+        .map((n, i) =>
+          stage === 4 || (i >= 2 && stage !== 2)
+            ? ""
+            : `<span class="gemCount" style="--gem:${ACTIVE_COLORS[i]}"><b>${INVENTORY_ICONS[palette[i]]}</b> ${ACTIVE_NAMES[i]} <strong>${n}</strong></span>`,
+        )
+        .join(" &nbsp; ");
+    }
+    function start(fresh = true) {
+      clearInput();
+      if (fresh) {
+        selectPalette();
+        world = generate();
+      }
+      world.gems.forEach((g) => (g.taken = false));
+      world.active = false;
+      world.activatedAt = 0;
+      inv = [...world.first];
+      checkpoint = 0;
+      player = {
+        x: world.check[0],
+        y: 380,
+        vx: 0,
+        vy: 0,
+        ground: false,
+        dir: 1,
+        step: 0,
+        jumpFlash: 0,
+        landFlash: 0,
+        blink: 0,
+      };
+      cam = 0;
+      death = 0;
+      grace = 0;
+      particles = [];
+      respawnFx = [];
+      rebuild = 0;
+      won = false;
+      $("stage").textContent =
+        `Crystal Edition 0.6 · ${theme.name} · Section ${stage + 1}/5 · ${types[stage]}`;
+      $("goal").textContent = world.req;
+      hud();
+      tell("Explore the cave and choose your crystals carefully.");
+    }
+    function valid() {
+      let [r, b] = inv;
+      return stage === 2
+        ? r > 0 &&
+            r * (world.a + world.b) === inv.reduce((a, b) => a + b, 0) * world.a
+        : r > 0 && b > 0 && r * world.b === b * world.a;
+    }
+    function recoverable() {
+      let left = inv.map(() => 0);
+      world.gems.forEach((g) => {
+        if (!g.taken) left[g.col]++;
+      });
+      for (let r = inv[0]; r <= inv[0] + left[0]; r++)
+        for (let b = inv[1]; b <= inv[1] + left[1]; b++) {
+          if (stage !== 2) {
+            if (r > 0 && b > 0 && r * world.b === b * world.a) return true;
+            continue;
+          }
+          let low = inv.slice(2).reduce((a, b) => a + b, 0),
+            high = low + left.slice(2).reduce((a, b) => a + b, 0);
+          for (let extra = low; extra <= high; extra++)
+            if (r > 0 && r * (world.a + world.b) === (r + b + extra) * world.a)
+              return true;
+        }
+      return false;
+    }
+    function next() {
+      if (stage === 4) {
+        won = true;
+        tell("Expedition complete! Try a new expedition.");
+        return;
+      }
+      stage++;
+      start();
+    }
+    function die(force = false) {
+      if (death > 0 || (!force && grace > 0)) return;
+      clearInput();
+      death = 0.9;
+      emitBurst(player.x, player.y, 26);
+      emitDust(player.x, player.y, 18);
+      tell("Rebuilding at the last crystal pile…");
+    }
+    function updateParticles(dt) {
+      particles = particles.filter((p) => {
+        p.life -= dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.spin * dt;
+        if (p.type === "dust") {
+          p.vx *= 0.98;
+          p.vy -= 10 * dt;
+        } else p.vy += 480 * dt;
+        return p.life > 0;
+      });
+      respawnFx = respawnFx.filter((p) => {
+        p.life -= dt;
+        p.angle += dt * 2.5;
+        return p.life > 0;
+      });
+    }
+    function update(dt) {
+      if ($("learning").open) return;
+      clock += dt;
+      if (message > 0 && (message -= dt) <= 0) $("msg").textContent = "";
+      updateParticles(dt);
+      if (won) return;
+      if (death > 0) {
+        death -= dt;
+        if (death <= 0) {
+          death = 0;
+          clearInput();
+          if (stage === 4) {
+            Object.assign(world, identification(world));
+            $("goal").textContent = world.req;
+            tell("New challenge! Choose the matching portal.");
+          }
+          player = {
+            x: world.check[checkpoint],
+            y: 380,
+            vx: 0,
+            vy: 0,
+            ground: false,
+            dir: 1,
+            step: 0,
+            jumpFlash: 0,
+            landFlash: 0,
+            blink: 0,
+          };
+          grace = 1;
+          rebuild = 0.62;
+          for (let i = 0; i < 16; i++)
+            respawnFx.push({
+              x: world.check[checkpoint],
+              y: 388,
+              angle: ((Math.PI * 2) / 16) * i,
+              r: 10 + i * 2,
+              life: 0.9,
+              col: i % 3,
+            });
+          cam = Math.max(0, Math.min(world.length - W, player.x - 310));
+        }
+        return;
+      }
+      grace = Math.max(0, grace - dt);
+      if (rebuild > 0) {
+        rebuild = Math.max(0, rebuild - dt);
+        return;
+      }
+      let p = player;
+      if (message < 0) p.blink = 0;
+      p.blink = Math.max(0, p.blink - dt);
+      p.jumpFlash = Math.max(0, p.jumpFlash - dt);
+      p.landFlash = Math.max(0, p.landFlash - dt);
+      let speed = 250;
+      let moving =
+        (keys.d || keys.arrowright ? 1 : 0) -
+        (keys.a || keys.arrowleft ? 1 : 0);
+      p.vx = moving * speed;
+      if (moving) p.dir = moving;
+      p.step += Math.abs(p.vx) > 0 ? dt * 11 : dt * 4;
+      if (jumpQueued && p.ground) {
+        p.vy = -570;
+        p.ground = false;
+        p.jumpFlash = 0.22;
+        emitDust(p.x, p.y + 18, 8);
+      }
+      jumpQueued = false;
+      if (
+        world.active &&
+        stage === 1 &&
+        p.ground &&
+        p.x >= world.end - 12 &&
+        p.x < world.end + 160
+      ) {
+        let lift = (t) =>
+          420 - (150 * (1 - Math.cos((t - world.activatedAt) * 1.5))) / 2;
+        let prev = lift(clock - dt),
+          curr = lift(clock);
+        if (Math.abs(p.y + 19 - prev) < 4) p.y += curr - prev;
+      }
+      let oldY = p.y;
+      p.x = clamp(p.x + p.vx * dt, 16, world.length - 18);
+      if (!world.active && stage !== 4) p.x = Math.min(p.x, world.end - 20);
+      p.vy += 1450 * dt;
+      p.y += p.vy * dt;
+      p.ground = false;
+      let platforms = [...world.plats];
+      if (world.active) {
+        if (stage === 1) {
+          let y =
+            420 - (150 * (1 - Math.cos((clock - world.activatedAt) * 1.5))) / 2;
+          platforms.push({ x: world.end, y, w: 160 });
+          platforms.push({ x: world.end + 160, y: 270, w: 190 });
+        } else platforms.push({ x: world.end, y: 420, w: 350 });
+      }
+      for (let q of platforms) {
+        if (
+          p.x + 13 > q.x &&
+          p.x - 13 < q.x + q.w &&
+          p.vy >= 0 &&
+          oldY + 19 <= q.y + 2 &&
+          p.y + 19 >= q.y
+        ) {
+          if (!p.ground && p.vy > 260) {
+            p.landFlash = 0.18;
+            emitDust(p.x, q.y, 6);
+          }
+          p.y = q.y - 19;
+          p.vy = 0;
+          p.ground = true;
+        }
+      }
+      for (let g of world.gems) {
+        if (!g.taken && Math.abs(p.x - g.x) < 23 && Math.abs(p.y - g.y) < 29) {
+          g.taken = true;
+          inv[g.col]++;
+          hud();
+          emitBurst(g.x, g.y, 10);
+          tell(`${ACTIVE_NAMES[g.col]} crystal collected.`);
+        }
+      }
+      for (let i = 0; i < world.check.length; i++) {
+        if (i > checkpoint && Math.abs(p.x - world.check[i]) < 55) {
+          checkpoint = i;
+          tell("Checkpoint activated!");
+          for (let k = 0; k < 12; k++)
+            respawnFx.push({
+              x: world.check[i],
+              y: 395,
+              angle: ((Math.PI * 2) / 12) * k,
+              r: 16 + k * 2,
+              life: 0.55,
+              col: 2,
+            });
+        }
+      }
+      let level = $("difficulty").value;
+      if (level !== "Easy")
+        for (let h of world.hazards) {
+          let margin = level === "Hard" ? 10 : 0;
+          if (
+            p.x + 10 > h.x - margin &&
+            p.x - 10 < h.x + h.w + margin &&
+            p.y + 17 > h.y - 21
+          )
+            die();
+        }
+      if (p.y + 19 > H + 8) die(true);
+      if (death > 0) return;
+      if (stage === 4) {
+        for (let i = 0; i < 3; i++) {
+          let q = portalSpots[i];
+          if (
+            Math.abs(p.x - q.x) < 30 &&
+            Math.abs(p.y - q.y) < 37 &&
+            p.ground &&
+            Math.abs(p.y + 19 - (q.y + 50)) < 4
+          ) {
+            if (world.opts[i] === world.correct) next();
+            else {
+              die(true);
+              tell("Wrong portal. A new challenge awaits.");
+            }
+            break;
+          }
+        }
+      } else if (!world.active && p.x > world.end - 90 && p.y > 320) {
+        if (valid()) {
+          world.active = true;
+          world.activatedAt = clock;
+          inv = inv.map(() => 0);
+          hud();
+          for (let i = 0; i < 18; i++)
+            respawnFx.push({
+              x: world.end - 24,
+              y: 374,
+              angle: ((Math.PI * 2) / 18) * i,
+              r: 8 + i * 2,
+              life: 0.8,
+              col: i % 3,
+            });
+          tell(types[stage] + " activated!");
+          if (stage === 3) next();
+        } else
+          tell(
+            recoverable()
+              ? "The ratio does not match. Explore further or reset."
+              : "No matching ratio is possible with the remaining crystals. Reset section to try again.",
+          );
+      }
+      if (world.active && p.x > world.end + 290 && (stage !== 1 || p.y < 300))
+        next();
+      cam +=
+        (clamp(p.x - 320, 0, world.length - W) - cam) * Math.min(1, dt * 5);
+    }
+    function rect(x, y, w, h, col) {
+      ctx.fillStyle = col;
+      ctx.fillRect(x, y, w, h);
+    }
+    function roundedRect(x, y, w, h, r, col) {
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+      ctx.fill();
+    }
+    function text(
+      s,
+      x,
+      y,
+      size = 15,
+      col = "#e9f2ff",
+      align = "left",
+      weight = 600,
+    ) {
+      ctx.font = `${weight} ${size}px system-ui`;
+      ctx.fillStyle = col;
+      ctx.textAlign = align;
+      ctx.fillText(s, x, y);
+    }
+    function poly(g, pts, fill, stroke, width = 1) {
+      g.beginPath();
+      pts.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p)));
+      g.closePath();
+      g.fillStyle = fill;
+      g.fill();
+      if (stroke) {
+        g.strokeStyle = stroke;
+        g.lineWidth = width;
+        g.stroke();
+      }
+    }
+    function line(g, pts, col, w = 1) {
+      g.beginPath();
+      pts.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p)));
+      g.strokeStyle = col;
+      g.lineWidth = w;
+      g.stroke();
+    }
+    function ellipse(g, x, y, rx, ry, col) {
+      g.beginPath();
+      g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      g.fillStyle = col;
+      g.fill();
+    }
+    function mix(a, b, t) {
+      let x = parseInt(a.slice(1), 16),
+        y = parseInt(b.slice(1), 16);
+      return (
+        "#" +
+        [16, 8, 0]
+          .map((i) =>
+            Math.round(((x >> i) & 255) * (1 - t) + ((y >> i) & 255) * t)
+              .toString(16)
+              .padStart(2, "0"),
+          )
+          .join("")
+      );
+    }
+    function seeded(n) {
+      return () => {
+        n = (Math.imul(1664525, n) + 1013904223) >>> 0;
+        return n / 4294967296;
+      };
+    }
+    const shapes = [
+      [
+        [0, -1],
+        [0.73, -0.22],
+        [0.43, 0.53],
+        [0, 1],
+        [-0.43, 0.53],
+        [-0.73, -0.22],
+      ],
+      [
+        [0, -1],
+        [0.82, -0.42],
+        [0.65, 0.73],
+        [-0.65, 0.73],
+        [-0.82, -0.42],
+      ],
+      [
+        [0, -1],
+        [0.92, 0.83],
+        [-0.92, 0.83],
+      ],
+      [
+        [0, -1],
+        [0.38, -0.38],
+        [0.89, 0],
+        [0.38, 0.38],
+        [0, 1],
+        [-0.38, 0.38],
+        [-0.89, 0],
+        [-0.38, -0.38],
+      ],
+      [
+        [0, -1],
+        [0.78, -0.5],
+        [0.78, 0.5],
+        [0, 1],
+        [-0.78, 0.5],
+        [-0.78, -0.5],
+      ],
+      [
+        [0, -1],
+        [0.85, -0.24],
+        [0.6, 0.65],
+        [0, 0.9],
+        [-0.6, 0.65],
+        [-0.85, -0.24],
+      ],
+      [
+        [0, -1],
+        [0.65, -0.65],
+        [0.83, 0.36],
+        [0.4, 0.9],
+        [-0.4, 0.9],
+        [-0.83, 0.36],
+        [-0.65, -0.65],
+      ],
+      [
+        [0, -1],
+        [0.95, 0],
+        [0, 1],
+        [-0.95, 0],
+      ],
+    ];
+    function drawCrystal(g, x, y, z, id, alpha = 1, pulse = 0) {
+      id = (id + 8) % 8;
+      let col = GEM_COLORS[id],
+        outline = shapes[id];
+      g.save();
+      g.translate(x, y);
+      g.globalAlpha *= clamp(alpha, 0, 1);
+      let glow = g.createRadialGradient(0, 0, 1, 0, 0, z * 2.2);
+      glow.addColorStop(0, col + "55");
+      glow.addColorStop(1, col + "00");
+      ellipse(g, 0, 0, z * 2.2, z * 2.2, glow);
+      g.scale(z, z);
+      let pts = outline.map((p) => [...p]);
+      let center = [-0.12, -0.08];
+      for (let i = 0; i < pts.length; i++) {
+        let shade = [0.47, 0.18, -0.3, -0.52, -0.18, 0.12, 0.35, 0.55][i];
+        poly(
+          g,
+          [pts[i], pts[(i + 1) % pts.length], center],
+          mix(col, shade > 0 ? "#ffffff" : "#111225", Math.abs(shade)),
+        );
+      }
+      g.lineWidth = 0.07;
+      g.strokeStyle = mix(col, "#ffffff", 0.65);
+      g.beginPath();
+      pts.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p)));
+      g.closePath();
+      g.stroke();
+      line(
+        g,
+        [pts[0], center, pts[Math.floor(pts.length / 2)]],
+        "#ffffff90",
+        0.035,
+      );
+      g.restore();
+    }
+    function buildBackdrop() {
+      backdrop = document.createElement("canvas");
+      backdrop.width = W;
+      backdrop.height = H;
+      let g = backdrop.getContext("2d"),
+        r = seeded(8200 + lastTheme * 120),
+        m = lastTheme;
+      let bg = g.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, theme.sky1);
+      bg.addColorStop(0.62, theme.sky2);
+      bg.addColorStop(1, "#0b121d");
+      g.fillStyle = bg;
+      g.fillRect(0, 0, W, H);
+      // Deep cavern, soft shafts of light and layered rock silhouettes.
+      let lx = [650, 300, 760, 470][m],
+        rad = g.createRadialGradient(lx, 110, 10, lx, 180, 500);
+      rad.addColorStop(0, theme.accent + "49");
+      rad.addColorStop(0.45, theme.accent + "17");
+      rad.addColorStop(1, "#00000000");
+      g.fillStyle = rad;
+      g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 7; i++) {
+        let x = lx - 210 + i * 58;
+        poly(
+          g,
+          [
+            [x, 0],
+            [x + 20, 0],
+            [x + 100 + (i - 3) * 28, 460],
+            [x - 80, 460],
+          ],
+          theme.accent + "0a",
+        );
+      }
+      for (let layer = 0; layer < 3; layer++) {
+        let color = mix(theme.rock1, theme.rock3, 0.5 - layer * 0.2);
+        for (let i = 0; i < 12; i++) {
+          let x = i * 100 - 55 + r() * 50,
+            wide = 45 + r() * 100,
+            high = 70 + r() * 170;
+          poly(
+            g,
+            [
+              [x, 0],
+              [x + wide * 0.3, high * 0.65],
+              [x + wide * 0.46, high],
+              [x + wide * 0.73, high * 0.48],
+              [x + wide, 0],
+            ],
+            color + "b0",
+          );
+          let by = H - (40 + r() * 125 + layer * 12);
+          poly(
+            g,
+            [
+              [x, H],
+              [x + wide * 0.25, by + 30],
+              [x + wide * 0.48, by],
+              [x + wide * 0.72, by + 34],
+              [x + wide, H],
+            ],
+            color + "d0",
+          );
+        }
+      }
+      // distinctive landmarks for each biome
+      if (m === 0) {
+        for (let i = 0; i < 7; i++) {
+          let x = 70 + i * 156,
+            y = 395 - r() * 25;
+          for (let j = 0; j < 3; j++) {
+            let h = 30 + r() * 110,
+              w = 12 + r() * 26;
+            poly(
+              g,
+              [
+                [x + j * 16 - w, y],
+                [x + j * 16 - w * 0.7, y - h * 0.7],
+                [x + j * 16, y - h],
+                [x + j * 16 + w * 0.65, y - h * 0.7],
+                [x + j * 16 + w, y],
+              ],
+              mix("#557dbd", "#172d45", 0.4 + r() * 0.3),
+              "#91c9ff28",
+            );
+            line(
+              g,
+              [
+                [x + j * 16, y - h],
+                [x + j * 16, y],
+              ],
+              "#b1d8ff30",
+              1,
+            );
+          }
+        }
+      }
+      if (m === 1) {
+        for (let i = 0; i < 13; i++) {
+          let x = i * 84 + r() * 20,
+            h = 60 + r() * 130,
+            w = 15 + r() * 35;
+          poly(
+            g,
+            [
+              [x - w, 0],
+              [x + w, 0],
+              [x + w * 0.4, h * 0.55],
+              [x, h],
+              [x - w * 0.55, h * 0.4],
+            ],
+            "#80cce32d",
+            "#c5f9ff39",
+          );
+          line(
+            g,
+            [
+              [x, 0],
+              [x, h],
+            ],
+            "#d7f6ff42",
+            2,
+          );
+        }
+        for (let i = 0; i < 4; i++) {
+          let x = 110 + i * 265;
+          poly(
+            g,
+            [
+              [x - 60, 420],
+              [x - 29, 180],
+              [x + 10, 112],
+              [x + 44, 225],
+              [x + 62, 420],
+            ],
+            "#8ed6f82a",
+            "#b8f0ff35",
+          );
+        }
+      }
+      if (m === 2) {
+        for (let i = 0; i < 10; i++) {
+          let x = i * 110 - 20;
+          poly(
+            g,
+            [
+              [x, 440],
+              [x + 30, 290 - r() * 85],
+              [x + 56, 410],
+              [x + 105, 480],
+            ],
+            "#311b29",
+          );
+          line(
+            g,
+            [
+              [x + 30, 290],
+              [x + 20, 342],
+              [x + 50, 369],
+              [x + 40, 440],
+            ],
+            "#ff9a4b40",
+            3,
+          );
+        }
+        for (let i = 0; i < 8; i++) {
+          let x = i * 145,
+            y = 390 + r() * 50;
+          line(
+            g,
+            [
+              [x, y],
+              [x + 30, y - 15],
+              [x + 85, y + 15],
+              [x + 150, y - 5],
+            ],
+            "#ffad4a24",
+            5,
+          );
+        }
+      }
+      if (m === 3) {
+        for (let i = 0; i < 10; i++) {
+          let x = i * 115 + 10,
+            y = 390 - r() * 55;
+          g.strokeStyle = "#42836c65";
+          g.lineWidth = 5;
+          g.beginPath();
+          g.moveTo(x, y);
+          g.quadraticCurveTo(x - 35, y - 60, x + 10, y - 118);
+          g.stroke();
+          ellipse(g, x + 10, y - 118, 28, 9, "#64d8ac48");
+          ellipse(g, x + 10, y - 120, 18, 4, "#c5ffe240");
+          for (let j = 0; j < 5; j++) {
+            let xx = x - 30 + j * 12;
+            ellipse(g, xx, y + 10 - r() * 35, 4, 8, "#81ffb344");
+          }
+        }
+      }
+      // Sculpted rock shelves and geological facets; foreground lighting is baked once.
+      for (let side of [0, 1]) {
+        let rim = [];
+        for (let i = 0; i <= 18; i++) {
+          let x = i * 60 - 20,
+            depth = side ? 22 + r() * 45 : 22 + r() * 48;
+          rim.push([x, side ? H - depth : depth]);
+        }
+        let outline = [[0, side ? H : 0], ...rim, [W, side ? H : 0]];
+        poly(g, outline, mix(theme.rock1, "#070c14", 0.55));
+        for (let i = 0; i < rim.length - 1; i++) {
+          let [x, y] = rim[i],
+            [xx, yy] = rim[i + 1],
+            top = side ? H : 0;
+          let mx = (x + xx) / 2,
+            my = (y + yy) / 2 + (side ? 1 : -1) * (8 + r() * 19);
+          poly(
+            g,
+            [
+              [x, top],
+              [x, y],
+              [mx, my],
+              [xx, yy],
+              [xx, top],
+            ],
+            mix(theme.rock1, "#000000", r() * 0.28),
+          );
+          line(
+            g,
+            [
+              [x, y],
+              [mx, my],
+              [xx, yy],
+            ],
+            theme.accent + "14",
+            1,
+          );
+        }
+      }
+      for (let i = 0; i < 16; i++) {
+        let x = 20 + i * 67 + r() * 20,
+          y = 410 + r() * 15;
+        let n = 2 + Math.floor(r() * 4);
+        for (let j = 0; j < n; j++) {
+          let xx = x + (j - n / 2) * 9,
+            h = 12 + r() * 48,
+            w = 5 + r() * 8,
+            tilt = (r() - 0.5) * 22;
+          let col = ["#699aca", "#9fdaf2", "#a97075", "#4da88a"][m];
+          let pts = [
+            [xx - w, y],
+            [xx - w + tilt * 0.5, y - h * 0.65],
+            [xx + tilt, y - h],
+            [xx + w + tilt * 0.4, y - h * 0.64],
+            [xx + w, y],
+          ];
+          poly(g, pts, mix(col, "#122134", 0.53), "#a0d7e32d");
+          poly(
+            g,
+            [pts[0], pts[1], pts[2], [xx + tilt * 0.2, y]],
+            mix(col, "#122134", 0.3),
+          );
+          line(g, [pts[2], [xx + tilt * 0.2, y]], "#d4f5ff26");
+        }
+      }
+      // fine rock texture, mineral glints, edge vignette
+      for (let i = 0; i < 1800; i++) {
+        let x = r() * W,
+          y = r() * H;
+        g.fillStyle = r() > 0.5 ? "#ffffff08" : "#00000012";
+        g.fillRect(x, y, 1 + r() * 3, 1 + r() * 2);
+      }
+      let vign = g.createRadialGradient(W / 2, 245, 150, W / 2, 245, 590);
+      vign.addColorStop(0, "#00000000");
+      vign.addColorStop(1, "#04070d90");
+      g.fillStyle = vign;
+      g.fillRect(0, 0, W, H);
+      decor = Array.from({ length: 70 }, () => ({
+        x: r() * W,
+        y: r() * H,
+        z: 0.5 + r() * 2.2,
+        phase: r() * 6.28,
+        s: 0.3 + r(),
+      }));
+    }
+    function drawBackground() {
+      ctx.drawImage(backdrop, 0, 0);
+      let m = lastTheme;
+      for (let p of decor) {
+        let x =
+            (((p.x + Math.sin(clock * 0.24 + p.phase) * 25 - cam * 0.075) % W) +
+              W) %
+            W,
+          y =
+            (((p.y +
+              (m === 1
+                ? clock * 15 * p.s
+                : m === 2
+                  ? -clock * 23 * p.s
+                  : -clock * 6 * p.s)) %
+              H) +
+              H) %
+            H;
+        ctx.globalAlpha =
+          0.23 + 0.42 * (0.5 + 0.5 * Math.sin(clock * 1.6 + p.phase));
+        ellipse(ctx, x, y, p.z, m === 1 ? p.z * 1.4 : p.z, theme.particle);
+        if (m === 2 || m === 3)
+          ellipse(ctx, x, y, p.z * 3, p.z * 3, theme.particle + "16");
+      }
+      ctx.globalAlpha = 1;
+      if (m === 1) {
+        for (let i = 0; i < 3; i++) {
+          let x = 190 + i * 320 + Math.sin(clock * 0.4 + i) * 22;
+          let g = ctx.createLinearGradient(x - 50, 0, x + 50, 0);
+          g.addColorStop(0, "#b5efff00");
+          g.addColorStop(0.5, "#b5efff16");
+          g.addColorStop(1, "#b5efff00");
+          rect(x - 50, 0, 100, H, g);
+        }
+      }
+      if (m === 2) {
+        for (let i = 0; i < 5; i++) {
+          let x = i * 225 + Math.sin(clock * 0.8 + i) * 30;
+          let g = ctx.createRadialGradient(
+            x,
+            440,
+            1,
+            x,
+            440,
+            100 + 20 * Math.sin(clock + i),
+          );
+          g.addColorStop(0, "#ff9c3d25");
+          g.addColorStop(1, "#ff9c3d00");
+          rect(x - 130, 310, 260, 170, g);
+        }
+      }
+      if (m === 3) {
+        for (let i = 0; i < 7; i++) {
+          let x = 80 + i * 145;
+          ellipse(ctx, x, 370 + Math.sin(clock + i) * 4, 24, 9, "#6fffb012");
+        }
+      }
+      // Moving foreground rock fringe, never covers collectibles.
+      ctx.fillStyle = theme.rock1;
+      for (let i = -1; i < 12; i++) {
+        let x = i * 103 - ((cam * 0.4) % 103);
+        poly(
+          ctx,
+          [
+            [x, 0],
+            [x + 31, 26 + (((i % 3) + 3) % 3) * 12],
+            [x + 58, 7],
+            [x + 100, 0],
+          ],
+          theme.rock1,
+        );
+      }
+    }
+    function platform(q, kind = "rock") {
+      if (q.x + q.w < cam - 70 || q.x > cam + W + 70) return;
+      let y = q.y,
+        h = y >= 419 ? 100 : 22,
+        base = kind === "magic" ? "#275f65" : theme.rock2,
+        top = kind === "magic" ? "#a7f5d4" : mix(theme.rock3, "#ffffff", 0.36);
+      let r = seeded(Math.round(q.x * 3 + y * 15) + 77);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(q.x, y, q.w, h);
+      ctx.clip();
+      let g = ctx.createLinearGradient(0, y, 0, y + h);
+      g.addColorStop(0, mix(base, "#ffffff", 0.18));
+      g.addColorStop(0.25, base);
+      g.addColorStop(1, mix(base, "#050a12", 0.7));
+      rect(q.x, y, q.w, h, g);
+      for (let x = q.x; x < q.x + q.w; x += 28 + r() * 28) {
+        let w = 20 + r() * 44,
+          dy = 5 + r() * 6;
+        poly(
+          ctx,
+          [
+            [x, y + dy],
+            [x + w * 0.72, y + 4],
+            [x + w, y + 16],
+            [x + w * 0.65, y + 38],
+            [x - 7, y + 31],
+          ],
+          mix(base, "#000000", r() * 0.3),
+          "#0b132b33",
+        );
+        line(
+          ctx,
+          [
+            [x, y + dy],
+            [x + w * 0.72, y + 4],
+            [x + w, y + 16],
+          ],
+          "#ffffff18",
+        );
+        if (y >= 419 && r() > 0.6)
+          line(
+            ctx,
+            [
+              [x + 12, y + 25],
+              [x + 5, y + 42],
+              [x + 20, y + 61],
+            ],
+            theme.accent + "35",
+            1.5,
+          );
+      }
+      rect(q.x, y, q.w, 2, top);
+      rect(q.x, y + 2, q.w, 3, top + "66");
+      ctx.restore();
+    }
+    function drawPortal(x, y, label, active) {
+      ctx.save();
+      ctx.translate(x, y);
+      let glow = active ? "#73ffd6" : theme.portal;
+      let grad = ctx.createRadialGradient(0, 0, 4, 0, 0, 75);
+      grad.addColorStop(0, glow + "35");
+      grad.addColorStop(0.55, glow + "19");
+      grad.addColorStop(1, glow + "00");
+      ellipse(ctx, 0, 0, 75, 75, grad);
+      let inner = ctx.createLinearGradient(-24, -45, 24, 45);
+      inner.addColorStop(0, "#111529");
+      inner.addColorStop(0.5, glow + "75");
+      inner.addColorStop(1, "#0a1425");
+      ellipse(ctx, 0, 0, 27, 45, inner);
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 27, 45, 0, 0, 7);
+      ctx.clip();
+      for (let i = 0; i < 5; i++) {
+        let a = clock * 1.9 + i * 1.26;
+        ctx.beginPath();
+        ctx.ellipse(
+          Math.sin(a) * 11,
+          Math.cos(a) * 14,
+          11 + i * 3,
+          23 + i * 2,
+          a * 0.3,
+          0,
+          5,
+        );
+        ctx.strokeStyle = glow + "70";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      ctx.restore();
+      for (let i = 0; i < 12; i++) {
+        let a = (i * Math.PI) / 6;
+        let u = Math.cos(a),
+          v = Math.sin(a);
+        ctx.save();
+        ctx.translate(u * 34, v * 50);
+        ctx.rotate(a + Math.PI / 2);
+        poly(
+          ctx,
+          [
+            [-8, -5],
+            [8, -5],
+            [10, 3],
+            [4, 7],
+            [-6, 7],
+            [-10, 2],
+          ],
+          "#293544",
+          "#8796a5",
+          0.9,
+        );
+        line(
+          ctx,
+          [
+            [-4, 0],
+            [0, -2],
+            [4, 0],
+          ],
+          glow,
+          1.2,
+        );
+        ctx.restore();
+      }
+      ctx.strokeStyle = glow;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 28, 46, 0, 0, 7);
+      ctx.stroke();
+      for (let i = 0; i < 7; i++) {
+        let a = clock * 1.6 + i * 0.897;
+        ellipse(ctx, Math.cos(a) * 36, Math.sin(a) * 51, 1.7, 1.7, "#ffffffc0");
+      }
+      ctx.restore();
+      roundedRect(x - 57, y - 77, 114, 21, 5, "#101927e5");
+      text(label, x, y - 62, 14, "#fff0ce", "center", 700);
+    }
+    function drawCheckpointPile(x, i) {
+      if (x < cam - 70 || x > cam + W + 70) return;
+      let active = i === checkpoint;
+      ctx.save();
+      ellipse(ctx, x, 416, 33, 5, "#0a1018c0");
+      if (active) {
+        let g = ctx.createRadialGradient(x, 404, 1, x, 404, 47);
+        g.addColorStop(0, "#70ffe84d");
+        g.addColorStop(1, "#70ffe800");
+        ellipse(ctx, x, 403, 47, 47, g);
+      }
+      for (let j = 0; j < 7; j++)
+        drawCrystal(
+          ctx,
+          x + (j - 3) * 8,
+          410 - (j % 3) * 5,
+          8 + (j % 3) * 2,
+          [6, 1, 2][j % 3],
+          active ? 0.9 : 0.38,
+        );
+      if (active) {
+        ctx.strokeStyle = "#87fbe6a0";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(x, 418, 34 + Math.sin(clock * 3) * 3, 7, 0, 0, 7);
+        ctx.stroke();
+        text("◆ CHECKPOINT", x, 350, 10, "#c5ffed", "center", 700);
+      }
+      ctx.restore();
+    }
+    // Character: a small ancient stone knight, golden cracks, luminous turquoise face and animated red scarf.
+    function stone(pts, base = "#3c7588") {
+      poly(ctx, pts, base, "#112936", 1.3);
+      let a = pts[0],
+        b = pts[1],
+        d = pts[pts.length - 1];
+      poly(
+        ctx,
+        [a, b, [(a[0] + b[0] + d[0]) / 3, (a[1] + b[1] + d[1]) / 3], d],
+        mix(base, "#c8fff4", 0.26),
+      );
+      line(ctx, [a, b], mix(base, "#d5fff7", 0.65), 0.8);
+    }
+    function drawPlayer() {
+      if (death > 0) return;
+      let p = player,
+        run = p.ground && Math.abs(p.vx) > 1,
+        air = !p.ground,
+        phase = clock * 16,
+        bob = run ? Math.abs(Math.sin(phase)) * -2 : Math.sin(clock * 3) * 1.3,
+        step = run ? Math.sin(phase) * 6 : 0,
+        up = air ? clamp(-p.vy / 500, -1, 1) : 0,
+        assembly = rebuild > 0 ? 1 - rebuild / 0.62 : 1;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ellipse(ctx, 0, 19, 15, 3, "#00000066");
+      ctx.translate(0, bob);
+      ctx.scale(p.dir, 1);
+      ctx.globalAlpha = grace > 0.15 ? 0.85 : 1;
+      let gap = (1 - assembly) * 38;
+      ctx.rotate(run ? 0.08 : up * 0.07);
+      // scarf trails behind the head and ripples, giving the hero a clear silhouette
+      let wave = Math.sin(clock * 9);
+      poly(
+        ctx,
+        [
+          [-8, -17],
+          [-19, -17],
+          [-30, -15 + wave * 2],
+          [-42 - (run ? 9 : 0), -23 + wave * 4],
+          [-36, -10 + wave * 5],
+          [-23, -10],
+          [-8, -12],
+        ],
+        "#b33a4e",
+        "#521e34",
+        1,
+      );
+      line(
+        ctx,
+        [
+          [-9, -16],
+          [-23, -15],
+          [-37, -20 + wave * 4],
+        ],
+        "#ff8990",
+        1.4,
+      );
+      for (let i of [-1, 1]) {
+        ctx.save();
+        ctx.translate(
+          i * (7 + gap * 0.5) + i * step * 0.5,
+          11 +
+            (run ? Math.max(0, i * step) * -0.55 : 0) +
+            (air ? 4 * up : 0) +
+            gap,
+        );
+        ctx.rotate(i * step * 0.065 + up * i * 0.25);
+        stone(
+          [
+            [-5, -7],
+            [4, -8],
+            [6, 0],
+            [9, 5],
+            [7, 8],
+            [-7, 8],
+            [-8, 3],
+          ],
+          "#3a6a7d",
+        );
+        line(
+          ctx,
+          [
+            [-5, 5],
+            [7, 5],
+          ],
+          "#d6b471",
+          1.6,
+        );
+        ctx.restore();
+      }
+      for (let i of [-1, 1]) {
+        ctx.save();
+        ctx.translate(i * (15 + gap), -4 + i * step * 0.28 + (air ? -3 : 0));
+        ctx.rotate(i * 0.2 + step * i * 0.06 - up * 0.3);
+        stone(
+          [
+            [-5, -9],
+            [4, -10],
+            [8, -3],
+            [6, 6],
+            [-2, 9],
+            [-7, 2],
+          ],
+          "#467b8e",
+        );
+        line(
+          ctx,
+          [
+            [-2, -6],
+            [3, -3],
+            [0, 2],
+          ],
+          "#77f2e3",
+          1.1,
+        );
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.translate(0, -gap * 0.2);
+      stone(
+        [
+          [-12, -15],
+          [10, -15],
+          [13, -7],
+          [10, 8],
+          [0, 13],
+          [-11, 8],
+          [-14, -6],
+        ],
+        "#285564",
+      );
+      line(
+        ctx,
+        [
+          [-11, -11],
+          [-4, -4],
+          [-8, 5],
+        ],
+        "#dcb56a",
+        1.6,
+      );
+      line(
+        ctx,
+        [
+          [10, -10],
+          [4, -3],
+          [8, 6],
+        ],
+        "#dcb56a",
+        1.5,
+      );
+      drawCrystal(ctx, 0, -1, 7, 6, 1);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(0, -25 - gap);
+      stone(
+        [
+          [-13, -8],
+          [-7, -15],
+          [6, -15],
+          [13, -8],
+          [13, 3],
+          [7, 10],
+          [-7, 10],
+          [-13, 3],
+        ],
+        "#3d7484",
+      );
+      poly(
+        ctx,
+        [
+          [-10, -4],
+          [-7, -8],
+          [7, -8],
+          [10, -4],
+          [9, 3],
+          [5, 5],
+          [-5, 5],
+          [-9, 3],
+        ],
+        "#102f41",
+        "#9cdaca",
+        0.8,
+      );
+      let blink = Math.sin(clock * 1.65 + 1) > 0.985;
+      ctx.fillStyle = "#baffef";
+      ctx.shadowColor = "#70fff1";
+      ctx.shadowBlur = 7;
+      ctx.fillRect(-6, -3, 4, blink ? 1 : 5);
+      ctx.fillRect(3, -3, 4, blink ? 1 : 5);
+      ctx.shadowBlur = 0;
+      line(
+        ctx,
+        [
+          [-2, 5],
+          [1, 6],
+          [4, 5],
+        ],
+        "#c0ffed",
+        0.8,
+      );
+      poly(
+        ctx,
+        [
+          [-7, -15],
+          [-5, -20],
+          [-1, -16],
+          [3, -23],
+          [7, -15],
+        ],
+        "#d0aa66",
+        "#ffe0a0",
+        0.8,
+      );
+      drawCrystal(ctx, 2, -17, 4, 6, 1);
+      ctx.restore();
+      ctx.restore();
+    }
+    function drawParticles() {
+      for (let p of particles) {
+        if (p.x < cam - 60 || p.x > cam + W + 60) continue;
+        if (p.type === "dust") {
+          ctx.globalAlpha = clamp(p.life / 1.2, 0, 1) * 0.45;
+          ellipse(ctx, p.x, p.y, p.size, p.size, theme.particle);
+        } else {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          gem(0, 0, p.col, p.size, clamp(p.life / 0.8, 0, 1));
+          ctx.restore();
+        }
+      }
+      ctx.globalAlpha = 1;
+      for (let r of respawnFx) {
+        let f = clamp(r.life, 0, 1);
+        drawCrystal(
+          ctx,
+          r.x + Math.cos(r.angle) * r.r * f,
+          r.y + Math.sin(r.angle) * r.r * f - 30 * (1 - f),
+          3 + f * 2,
+          6,
+          f,
+        );
+      }
+    }
+    function shrine(x, y, active) {
+      ctx.save();
+      ctx.translate(x, y);
+      stone(
+        [
+          [-19, 0],
+          [-15, -8],
+          [15, -8],
+          [19, 0],
+        ],
+        "#536577",
+      );
+      stone(
+        [
+          [-10, -8],
+          [-8, -39],
+          [8, -39],
+          [10, -8],
+        ],
+        "#526675",
+      );
+      line(
+        ctx,
+        [
+          [-7, -12],
+          [-4, -31],
+          [4, -31],
+          [7, -12],
+        ],
+        active ? "#9bffe1" : "#a8a393",
+        1.6,
+      );
+      drawCrystal(ctx, 0, -43, 12, active ? 6 : 3, 1);
+      ctx.restore();
+    }
+    function draw() {
+      drawBackground();
+      ctx.save();
+      ctx.translate(-cam, 0);
+      world.plats.forEach((q) => platform(q));
+      if (world.active) {
+        if (stage === 1) {
+          let y =
+            420 - (150 * (1 - Math.cos((clock - world.activatedAt) * 1.5))) / 2;
+          line(
+            ctx,
+            [
+              [world.end + 8, 420],
+              [world.end + 8, 270],
+            ],
+            theme.accent + "55",
+            3,
+          );
+          line(
+            ctx,
+            [
+              [world.end + 152, 420],
+              [world.end + 152, 270],
+            ],
+            theme.accent + "55",
+            3,
+          );
+          platform({ x: world.end, y, w: 160 }, "magic");
+          platform({ x: world.end + 160, y: 270, w: 190 });
+          drawPortal(world.end + 320, 220, "Next section", true);
+        } else {
+          platform(
+            { x: world.end, y: 420, w: 350 },
+            stage === 0 ? "magic" : "rock",
+          );
+          if (stage === 0)
+            for (let j = 0; j < 10; j++)
+              drawCrystal(ctx, world.end + j * 35 + 17, 432, 6, 6, 0.85);
+          drawPortal(world.end + 320, 370, "Next section", true);
+        }
+      }
+      if ($("difficulty").value !== "Easy")
+        for (let h of world.hazards) {
+          if (h.x < cam - 80 || h.x > cam + W + 80) continue;
+          rect(h.x - 3, h.y - 3, h.w + 6, 5, "#1e2737");
+          for (let x = h.x; x < h.x + h.w; x += 13) {
+            poly(
+              ctx,
+              [
+                [x, h.y],
+                [x + 6, h.y - 22],
+                [x + 13, h.y],
+              ],
+              "#a4b7c4",
+              "#29394b",
+              1,
+            );
+            poly(
+              ctx,
+              [
+                [x + 6, h.y - 22],
+                [x + 5, h.y],
+                [x, h.y],
+              ],
+              "#e2edf1",
+            );
+          }
+        }
+      world.gems.forEach((g, i) => {
+        if (g.taken || g.x < cam - 50 || g.x > cam + W + 50) return;
+        let y = g.y + Math.sin(clock * 2.8 + g.float) * 2.5;
+        gem(g.x, y, g.col, 12, 1);
+        let a = clock * 2 + i;
+        let sx = g.x + Math.cos(a) * 15,
+          sy = y + Math.sin(a) * 13,
+          sz = 2 + 1.5 * Math.sin(a * 2);
+        line(
+          ctx,
+          [
+            [sx - sz, sy],
+            [sx + sz, sy],
+          ],
+          "#ffffffaa",
+          1,
+        );
+        line(
+          ctx,
+          [
+            [sx, sy - sz],
+            [sx, sy + sz],
+          ],
+          "#ffffffaa",
+          1,
+        );
+      });
+      world.check.forEach(drawCheckpointPile);
+      if (stage === 4) {
+        roundedRect(310, 12, 380, 197, 10, "#1b2734f5");
+        ctx.strokeStyle = "#927d58";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(318, 19, 364, 183);
+        text("ANCIENT MOSAIC", 500, 40, 15, "#eddbb0", "center", 700);
+        world.exhibit.forEach((n, i) => {
+          text(ACTIVE_NAMES[i], 342, 65 + i * 37, 11, "#e2e9ee", "left");
+          for (let j = 0; j < n; j++) {
+            let x = 420 + j * 38,
+              y = 61 + i * 37;
+            roundedRect(x - 14, y - 14, 28, 28, 5, "#0f1925");
+            gem(x, y, i, 10, 0.93);
+          }
+        });
+        world.opts.forEach((o, i) =>
+          drawPortal(portalSpots[i].x, portalSpots[i].y, o, false),
+        );
+      } else if (world.end > cam - 100 && world.end < cam + W + 150) {
+        if (stage === 0 || stage === 1)
+          shrine(world.end - 22, 420, world.active);
+        else if (stage === 2) {
+          roundedRect(world.end - 76, 390, 60, 28, 5, "#344e5c");
+          ctx.save();
+          ctx.translate(world.end - 53, 380);
+          ctx.rotate(-0.12);
+          stone(
+            [
+              [-18, -11],
+              [34, -11],
+              [38, -6],
+              [38, 6],
+              [-18, 10],
+            ],
+            "#6a8490",
+          );
+          drawCrystal(ctx, -10, -1, 8, world.active ? 6 : 3);
+          ctx.restore();
+          if (!world.active) {
+            platform({ x: world.end, y: 230, w: 26 });
+            rect(world.end, 250, 26, 170, theme.rock2);
+            line(
+              ctx,
+              [
+                [world.end + 13, 250],
+                [world.end + 6, 320],
+                [world.end + 18, 362],
+                [world.end + 12, 420],
+              ],
+              "#a89aa5",
+              2,
+            );
+          }
+        } else drawPortal(world.end - 10, 370, "Portal", false);
+        text(types[stage], world.end - 70, 307, 16, "#fff0ca", "center", 700);
+        if (stage !== 3)
+          text(
+            world.active ? "Activated" : "Needs crystals",
+            world.end - 70,
+            325,
+            12,
+            world.active ? "#a4ffe0" : "#d0d9e2",
+            "center",
+          );
+      }
+      drawPlayer();
+      drawParticles();
+      ctx.restore();
+      if (won) {
+        rect(0, 0, W, H, "#0b1425dd");
+        text("EXPEDITION COMPLETE", W / 2, 210, 38, "#8ff2cb", "center");
+        text(
+          "You mastered the cave! Start a new expedition.",
+          W / 2,
+          255,
+          21,
+          "#fff",
+          "center",
+        );
+      }
+    }
+
+    const moves = ["a", "d", "arrowleft", "arrowright"],
+      jumps = [" ", "w", "arrowup"];
+    window.addEventListener("keydown", (e) => {
+      let k = e.key.toLowerCase();
+      if (!moves.includes(k) && !jumps.includes(k)) return;
+      if (["SELECT", "BUTTON", "INPUT"].includes(e.target.tagName)) {
+        clearInput();
+        return;
+      }
+      e.preventDefault();
+      if (death > 0 || won || $("learning").open) return;
+      if (jumps.includes(k) && !e.repeat && !keys[k]) jumpQueued = true;
+      keys[k] = true;
+    });
+    window.addEventListener("keyup", (e) => {
+      keys[e.key.toLowerCase()] = false;
+    });
+    window.addEventListener("blur", clearInput);
+    document.addEventListener("visibilitychange", clearInput);
+    document.addEventListener("focusin", (e) => {
+      if (["SELECT", "BUTTON", "INPUT"].includes(e.target.tagName))
+        clearInput();
+    });
+    $("objectives").onclick = () => {
+      clearInput();
+      $("learning").showModal();
+    };
+    $("closeLearning").onclick = () => {
+      $("learning").close();
+      clearInput();
+    };
+    $("learning").addEventListener("close", () => {
+      clearInput();
+      $("objectives").blur();
+    });
+    $("difficulty").addEventListener("change", () => {
+      $("difficulty").blur();
+      clearInput();
+    });
+    $("reset").onclick = () => {
+      start(false);
+      $("reset").blur();
+    };
+    $("new").onclick = () => {
+      chooseTheme();
+      stage = 0;
+      start(true);
+      $("new").blur();
+    };
+    chooseTheme();
+    start();
+    let last = performance.now();
+    function frame(t) {
+      let dt = Math.min(0.04, (t - last) / 1000);
+      last = t;
+      update(dt);
+      draw();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</html>
